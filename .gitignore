@@ -7,6 +7,7 @@
 checkpoints_*/
 model/
 gguf_*/
+.food/
 
 # Khong day du lieu tam & bien moi truong / API key
 .env

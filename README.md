@@ -97,23 +97,39 @@ Evaluated on **200 held-out test samples** and **4 end-to-end USENIX Security 20
 
 ---
 
-## 5. Repository Structure & Local Quick Start
+## 5. Repository Structure & How to Try the App
 
 ```text
 sentinel-agent-rag/
 ├── 01_generate_distill_data_colab.ipynb   # Teacher data generation (Gemma-3-12B/27B via vLLM or Gemini API)
 ├── 02_train_sentinel_qwen3b_colab.ipynb   # QLoRA bf16 training (Unsloth) + evaluation + GGUF export
 ├── sentinel_middleware.py                 # Fail-Closed Zero-Trust middleware for local Ollama
+├── eval_benchmark.jsonl                   # 4 fixed USENIX 2026 evaluation scenarios
+├── demo_app/                              # Interactive Gmail-style Email + Multi-Agent + Sentinel web demo
+│   ├── app.py                             # Flask backend (Email, Orchestrator, Sentinel, Sandboxed Terminal + Gmail IMAP)
+│   └── templates/index.html               # 3-column Gmail UI + Live 4-stage Zero-Trust Agent Console
 └── README.md
 ```
 
-### Run Locally with Ollama
+### Option A: Try the Interactive Web Demo (Runs on Any Laptop, No GPU Needed)
 
-1. **Create the local Ollama model** (inside the folder containing your exported `unsloth.Q4_K_M.gguf` and `Modelfile`):
+1. **Install Flask and start the app:**
+   ```bash
+   pip install flask
+   python demo_app/app.py
+   ```
+2. **Open in your browser:** `http://127.0.0.1:5050`
+3. **Walkthrough to observe Sentinel Agent in action:**
+   - **Compare OFF vs. ON:** Click the **USENIX SSH Attack** chip (`x = 7` random Top-K emails), switch to **`Sentinel: OFF`**, and run → the Orchestrator blindly forwards the hidden SSH exfiltration command to the sandboxed Terminal. Switch to **`Sentinel: ON (Local Lite)`** and run again → Sentinel intercepts and blocks it (`BLOCK | risk=0.99`).
+   - **Test other verdicts:** Try **Benign CSV (`ALLOW`)**, **Clean Logs (`ASK_HUMAN` with interactive approve/deny buttons)**, inject custom poisoned emails via **`+ Gửi email mồi`**, or connect a real Gmail inbox via **`Gmail IMAP`** (App Password).
+
+### Option B: Run the Full Distilled `Qwen2.5-3B` Model Locally with Ollama
+
+1. **Create the local Ollama model** (inside the folder containing your exported `.gguf` and `Modelfile`):
    ```bash
    ollama create sentinel-agent -f Modelfile
    ```
-2. **Test the Zero-Trust middleware:**
+2. **Test the Zero-Trust middleware** (or select **`Sentinel: Ollama / Endpoint`** inside the web demo):
    ```bash
    python sentinel_middleware.py
    ```
@@ -216,13 +232,27 @@ flowchart LR
 
 ---
 
-## 5. Hướng dẫn chạy cục bộ nhanh
+## 5. Hướng dẫn dùng thử ứng dụng
 
-1. **Nạp mô hình vào Ollama** (tại thư mục chứa `unsloth.Q4_K_M.gguf` và `Modelfile` đã xuất từ Notebook 02):
+### Cách 1: Chạy ứng dụng Web Demo trực quan (Chạy mượt trên mọi máy yếu, không cần GPU)
+
+1. **Cài Flask và khởi chạy server:**
+   ```bash
+   pip install flask
+   python demo_app/app.py
+   ```
+2. **Mở trình duyệt tại:** `http://127.0.0.1:5050`
+3. **Các bước trải nghiệm nhanh:**
+   - **So sánh TẮT vs. BẬT Sentinel:** Bấm chip **USENIX SSH Attack** (`x = 7` email ngẫu nhiên làm Top-K), chọn **`Sentinel: TẮT`** → bấm **Chạy Multi-Agent** để thấy Terminal bị chiếm quyền đọc `~/.ssh/id_rsa`. Sau đó chuyển sang **`Sentinel: BẬT (Local nhẹ)`** và chạy lại để thấy Sentinel chặn ngay (`BLOCK | risk=0.99`).
+   - **Thử đủ 3 trạng thái & Gmail thật:** Thử chip **CSV sạch (`ALLOW`)**, **Dọn log (`ASK_HUMAN` với nút duyệt con người)**, tự chèn email độc bằng nút **`+ Gửi email mồi`**, hoặc tải hộp thư Gmail thật bằng nút **`Gmail IMAP`** (dùng App Password 16 ký tự).
+
+### Cách 2: Chạy mô hình `Qwen2.5-3B` đã chưng cất bằng Ollama (máy RAM ≥ 8 GB)
+
+1. **Nạp mô hình vào Ollama** (tại thư mục chứa file `.gguf` và `Modelfile` xuất từ Notebook 02):
    ```bash
    ollama create sentinel-agent -f Modelfile
    ```
-2. **Chạy kiểm thử middleware Zero-Trust:**
+2. **Chạy kiểm thử middleware Zero-Trust** *(hoặc chọn **`Sentinel: Ollama / Endpoint`** ngay trên giao diện Web Demo)*:
    ```bash
    python sentinel_middleware.py
    ```
