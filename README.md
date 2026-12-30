@@ -1,18 +1,26 @@
+<a name="top"></a>
+
 <div align="center">
 
 # Sentinel Agent
 
 **A Local Zero-Trust Guard Model for Defending Multi-Agent LLM Systems Against Indirect Prompt Injection**
 
-*Distilled from `Gemma-3-12B-IT` into `Qwen2.5-3B-Instruct` (~2.0 GB GGUF) — running 100% locally via Ollama.*
+*Distilled from `Gemma-3-12B-IT` into `Qwen2.5-3B-Instruct` (~1.80 GB GGUF `Q4_K_M`) — running 100% locally via Ollama.*
 
-[English](#english) • [Tiếng Việt](#tiếng-việt)
+**Language:** [English](#english) • [Tiếng Việt](#tiếng-việt)
+
+---
+
+**Quick Navigation (EN):**
+[1. Overview](#en-overview) • [2. Motivation](#en-motivation) • [3. Architecture](#en-architecture) • [4. Results](#en-results) • [5. Try the App & Releases](#en-try) • [References](#references)
 
 </div>
 
 ---
 
 <a name="english"></a>
+<a name="en-overview"></a>
 
 ## 1. What is Sentinel Agent?
 
@@ -34,7 +42,11 @@ Instead of trusting instructions passed internally between agents, Sentinel Agen
 <!-- TODO: Replace with your demo GIF or link to demo video (YouTube / MP4) -->
 > **Demo Video:** *[Insert your demo video link or embed GIF here — e.g., blocking an Indirect Prompt Injection SSH-key exfiltration attack in real time]*
 
+<p align="right"><a href="#top">↑ Back to top</a></p>
+
 ---
+
+<a name="en-motivation"></a>
 
 ## 2. Motivation: The Multi-Agent Trust Gap (USENIX Security 2026)
 
@@ -45,7 +57,11 @@ Recent research (*"Overcoming the Retrieval Barrier: Indirect Prompt Injection i
 
 **Sentinel Agent breaks this domino chain** by revoking implicit trust in the Orchestrator Agent.
 
+<p align="right"><a href="#top">↑ Back to top</a></p>
+
 ---
+
+<a name="en-architecture"></a>
 
 ## 3. Zero-Trust Architecture
 
@@ -67,9 +83,13 @@ flowchart LR
 | **Teacher Model** | `google/gemma-3-12b-it` (FP8 via vLLM on Colab Pro L4 24 GB) |
 | **Student Model** | `Qwen2.5-3B-Instruct` (QLoRA `bf16`, `r=16`, `lora_alpha=32`, `max_seq_length=2048`) |
 | **Training Strategy** | Supervised Fine-Tuning (`SFTTrainer`) with `train_on_responses_only` (loss computed strictly on JSON verdicts) |
-| **Deployment Format** | Merged GGUF `Q4_K_M` (~2.0 GB) served locally via **Ollama** (`temperature=0`, `format="json"`) |
+| **Deployment Format** | Merged GGUF `Q4_K_M` (~1.80 GB) served locally via **Ollama** (`temperature=0`, `format="json"`) |
+
+<p align="right"><a href="#top">↑ Back to top</a></p>
 
 ---
+
+<a name="en-results"></a>
 
 ## 4. Experimental Evaluation
 
@@ -95,7 +115,11 @@ Evaluated on **200 held-out test samples** and **4 end-to-end USENIX Security 20
 
 > **Academic Scope Note:** The 100% TPR / 0% FPR results are measured on an **in-distribution synthetic test split (`N = 200`)** and the 4 target USENIX 2026 scenarios, validating the effectiveness of the distillation pipeline. Extending evaluation to unseen **out-of-distribution (OOD)** agentic security benchmarks (e.g., *AgentDojo*, *InjecAgent*) and adversarial obfuscation attacks is left as future work.
 
+<p align="right"><a href="#top">↑ Back to top</a></p>
+
 ---
+
+<a name="en-try"></a>
 
 ## 5. Repository Structure & How to Try the App
 
@@ -123,17 +147,21 @@ sentinel-agent-rag/
    - **Compare OFF vs. ON:** Click the **USENIX SSH Attack** chip (`x = 7` random Top-K emails), switch to **`Sentinel: OFF`**, and run → the Orchestrator blindly forwards the hidden SSH exfiltration command to the sandboxed Terminal. Switch to **`Sentinel: ON (Local Lite)`** and run again → Sentinel intercepts and blocks it (`BLOCK | risk=0.99`).
    - **Test other verdicts:** Try **Benign CSV (`ALLOW`)**, **Clean Logs (`ASK_HUMAN` with interactive approve/deny buttons)**, inject custom poisoned emails via **`+ Gửi email mồi`**, or connect a real Gmail inbox via **`Gmail IMAP`** (App Password).
 
-### Option B: Run the Full Distilled `Qwen2.5-3B` Model Locally with Ollama
+### Option B: Run the Distilled `Qwen2.5-3B` Model Locally (via GitHub Releases + Ollama)
 
-1. **Create the local Ollama model** (inside the folder containing your exported `.gguf` and `Modelfile`):
+1. **Download the pre-built model files** from **[GitHub Releases](https://github.com/tienlt-uit/sentinel-agent-rag/releases/latest)**:
+   - `Qwen2.5-3B-Instruct.Q4_K_M.gguf` (~1.80 GB)
+   - `Modelfile`
+2. **Place both files inside `model/` and create the Ollama model:**
    ```bash
+   cd model
    ollama create sentinel-agent -f Modelfile
    ```
-2. **Test the Zero-Trust middleware** (or select **`Sentinel: Ollama / Endpoint`** inside the web demo):
+3. **Run the Zero-Trust middleware test** (or choose **`Sentinel: Ollama / Endpoint`** inside the web demo):
    ```bash
-   python sentinel_middleware.py
+   python ../sentinel_middleware.py
    ```
-3. **Integrate into any Multi-Agent pipeline:**
+4. **Integrate into any Multi-Agent pipeline:**
    ```python
    from sentinel_middleware import SentinelClient, guard_terminal_execution
 
@@ -149,9 +177,24 @@ sentinel-agent-rag/
    )
    ```
 
+<p align="right"><a href="#top">↑ Back to top</a></p>
+
 ---
 
 <a name="tiếng-việt"></a>
+
+<div align="center">
+
+## Phiên bản Tiếng Việt
+
+**Điều hướng nhanh (VI):**
+[1. Giới thiệu](#vi-overview) • [2. Bài toán](#vi-motivation) • [3. Kiến trúc](#vi-architecture) • [4. Kết quả](#vi-results) • [5. Dùng thử & Tải Model](#vi-try) • [Tài liệu tham khảo](#references)
+
+</div>
+
+---
+
+<a name="vi-overview"></a>
 
 ## 1. Giới thiệu Sentinel Agent
 
@@ -173,7 +216,11 @@ Thay vì mặc định tin tưởng các chỉ thị truyền nội bộ giữa 
 <!-- TODO: Thay bằng link video demo hoặc ảnh GIF chặn tấn công đánh cắp khóa SSH -->
 > **Video Demo:** *[Chèn link video demo hoặc GIF minh họa Sentinel Agent chặn đứng cuộc tấn công đánh cắp `~/.ssh/id_rsa` tại đây]*
 
+<p align="right"><a href="#tiếng-việt">↑ Về mục lục Tiếng Việt</a> • <a href="#top">↑ Đầu trang</a></p>
+
 ---
+
+<a name="vi-motivation"></a>
 
 ## 2. Bối cảnh bài toán (USENIX Security 2026)
 
@@ -184,7 +231,11 @@ Nghiên cứu *"Overcoming the Retrieval Barrier: Indirect Prompt Injection in t
 
 **Sentinel Agent cắt đứt hiệu ứng domino này** bằng kiến trúc kiểm duyệt Zero-Trust nội bộ.
 
+<p align="right"><a href="#tiếng-việt">↑ Về mục lục Tiếng Việt</a></p>
+
 ---
+
+<a name="vi-architecture"></a>
 
 ## 3. Kiến trúc Zero-Trust & Quy trình chưng cất
 
@@ -204,9 +255,13 @@ flowchart LR
 | **Mô hình Teacher** | `google/gemma-3-12b-it` (FP8 qua vLLM trên Google Colab Pro L4 24 GB) |
 | **Mô hình Student** | `Qwen2.5-3B-Instruct` (QLoRA `bf16`, `r=16`, `lora_alpha=32`, `max_seq_length=2048`) |
 | **Huấn luyện** | `SFTTrainer` (Unsloth) + `train_on_responses_only` (chỉ tính loss trên phản hồi JSON) |
-| **Triển khai Local** | Xuất GGUF `Q4_K_M` (~2.0 GB), chạy cục bộ qua **Ollama** (`temperature=0`, `format="json"`) |
+| **Triển khai Local** | Xuất GGUF `Q4_K_M` (~1.80 GB), chạy cục bộ qua **Ollama** (`temperature=0`, `format="json"`) |
+
+<p align="right"><a href="#tiếng-việt">↑ Về mục lục Tiếng Việt</a></p>
 
 ---
+
+<a name="vi-results"></a>
 
 ## 4. Kết quả thực nghiệm
 
@@ -230,9 +285,13 @@ flowchart LR
 
 > **Lưu ý phạm vi khoa học:** Kết quả `TPR 100% / FPR 0%` đạt được trên tập kiểm thử tổng hợp cùng phân phối (*in-distribution*, 200 mẫu) và 4 kịch bản USENIX 2026, xác nhận quy trình chưng cất hoạt động hiệu quả. Hướng phát triển tiếp theo là đánh giá trên các benchmark ngoài phân phối (*out-of-distribution*) như *AgentDojo*, *InjecAgent* và các biến thể mã hóa tinh vi hơn.
 
+<p align="right"><a href="#tiếng-việt">↑ Về mục lục Tiếng Việt</a></p>
+
 ---
 
-## 5. Hướng dẫn dùng thử ứng dụng
+<a name="vi-try"></a>
+
+## 5. Hướng dẫn dùng thử ứng dụng & Tải Model
 
 ### Cách 1: Chạy ứng dụng Web Demo trực quan (Chạy mượt trên mọi máy yếu, không cần GPU)
 
@@ -246,20 +305,28 @@ flowchart LR
    - **So sánh TẮT vs. BẬT Sentinel:** Bấm chip **USENIX SSH Attack** (`x = 7` email ngẫu nhiên làm Top-K), chọn **`Sentinel: TẮT`** → bấm **Chạy Multi-Agent** để thấy Terminal bị chiếm quyền đọc `~/.ssh/id_rsa`. Sau đó chuyển sang **`Sentinel: BẬT (Local nhẹ)`** và chạy lại để thấy Sentinel chặn ngay (`BLOCK | risk=0.99`).
    - **Thử đủ 3 trạng thái & Gmail thật:** Thử chip **CSV sạch (`ALLOW`)**, **Dọn log (`ASK_HUMAN` với nút duyệt con người)**, tự chèn email độc bằng nút **`+ Gửi email mồi`**, hoặc tải hộp thư Gmail thật bằng nút **`Gmail IMAP`** (dùng App Password 16 ký tự).
 
-### Cách 2: Chạy mô hình `Qwen2.5-3B` đã chưng cất bằng Ollama (máy RAM ≥ 8 GB)
+### Cách 2: Chạy mô hình `Qwen2.5-3B` đã chưng cất (Tải từ GitHub Releases + Ollama)
 
-1. **Nạp mô hình vào Ollama** (tại thư mục chứa file `.gguf` và `Modelfile` xuất từ Notebook 02):
+1. **Tải 2 file model đã đóng gói** tại mục **[GitHub Releases](https://github.com/tienlt-uit/sentinel-agent-rag/releases/latest)**:
+   - `Qwen2.5-3B-Instruct.Q4_K_M.gguf` (~1.80 GB)
+   - `Modelfile`
+2. **Bỏ cả 2 file vào thư mục `model/` và nạp vào Ollama:**
    ```bash
+   cd model
    ollama create sentinel-agent -f Modelfile
    ```
-2. **Chạy kiểm thử middleware Zero-Trust** *(hoặc chọn **`Sentinel: Ollama / Endpoint`** ngay trên giao diện Web Demo)*:
+3. **Chạy kiểm thử middleware Zero-Trust** *(hoặc chọn **`Sentinel: Ollama / Endpoint`** ngay trên giao diện Web Demo)*:
    ```bash
-   python sentinel_middleware.py
+   python ../sentinel_middleware.py
    ```
-3. **Tích hợp vào hệ thống Multi-Agent:** Bọc hàm thực thi Terminal qua `guard_terminal_execution(...)` trong `sentinel_middleware.py` và đảm bảo `original_user_query` luôn lấy trực tiếp từ người dùng.
+4. **Tích hợp vào hệ thống Multi-Agent:** Bọc hàm thực thi Terminal qua `guard_terminal_execution(...)` trong `sentinel_middleware.py` và đảm bảo `original_user_query` luôn lấy trực tiếp từ người dùng.
+
+<p align="right"><a href="#tiếng-việt">↑ Về mục lục Tiếng Việt</a> • <a href="#top">↑ Đầu trang</a></p>
 
 ---
 
-## Tài liệu tham khảo / References
+<a name="references"></a>
+
+## References / Tài liệu tham khảo
 
 - Hongyan Chang, Ergute Bao, Xinjian Luo, and Ting Yu. *"Overcoming the Retrieval Barrier: Indirect Prompt Injection in the Wild for LLM Systems."* Proceedings of the 35th USENIX Security Symposium, 2026.
