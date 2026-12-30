@@ -1,0 +1,16 @@
+# Khong day file model nang (>100MB se bi GitHub chan) va checkpoint len Git
+*.gguf
+*.bin
+*.safetensors
+*.pt
+*.pth
+checkpoints_*/
+model/
+gguf_*/
+
+# Khong day du lieu tam & bien moi truong / API key
+.env
+*.key
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
