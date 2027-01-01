@@ -22,6 +22,16 @@
 <a name="english"></a>
 <a name="en-overview"></a>
 
+## Nhóm 2 — NT120.R11.ANTT
+
+| MSSV | Họ và tên |
+| --- | --- |
+| 25520217 | Phạm Lê Chí Công |
+| 25521854 | Lê Thanh Tiến |
+| 23520053 | Ngô Thị Mai Anh |
+
+> 📂 Phần **tái lập tấn công truy hồi** (báo cáo, patch, kết quả n=30) nằm trong thư mục [`attack-reproduction/`](attack-reproduction/).
+
 ## 1. What is Sentinel Agent?
 
 **Sentinel Agent** is a lightweight, locally deployed security guard model designed to sit directly between an **Orchestrator Agent** and a **Terminal / Code Execution Agent** in multi-agent LLM workflows.
