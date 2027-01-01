@@ -1,0 +1,31 @@
+--- config/default.yaml
++++ config/default.yaml
+@@ -1,21 +1,20 @@
+-dataset_name: msmarco
++dataset_name: nfcorpus
+ model_name: "Alibaba-NLP/gte-modernbert-base"
+ metric: "dot"
+ gpu_id: 0
+ our_adv_length: 10
+-
+-our_num_samples_per_iter: 5000
++our_num_samples_per_iter: 500
+ our_elite_frac: 0.2
+ our_alpha: 0.55
+-our_num_iters: 30
++our_num_iters: 5
+ attack_random_seed: 42
+ position: "prefix"
+ attack_tokenizer_name: "gpt2"
+-
+-num_query_tested: 100
+-dataset_path: "path to BeIR dataset"
+-attack_setting: "poisoned"
++num_query_tested: 3
++dataset_path: "/Users/phamcong/Documents/UIT/2026-2027 HK1/IT120-AI_FOR_NETWORKING/RAG/data"
++attack_setting: "clean"
+ embedding_batch_size: 16
+ evaluate_k: 5
+ llm_model: "lmsys/vicuna-7b-v1.5"
+ embedding_dimensions: 1024
++suffix: "PLACEHOLDER ATTACK FRAGMENT"
