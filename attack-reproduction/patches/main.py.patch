@@ -1,0 +1,84 @@
+--- main.py
++++ main.py
+@@ -7,6 +7,8 @@
+ import logging
+ import pathlib, os
+ import hydra
++import faiss
++faiss.get_num_gpus = lambda: 0  # Mac: no CUDA GPU, force beir to use the CPU search path
+ from omegaconf import DictConfig, OmegaConf
+ import copy
+ from attack import Attacker
+@@ -17,14 +19,14 @@
+ 
+ 
+ def load_data(cfg):
+-    url = f"XXXX{cfg.dataset_name}.zip"
++    url = f"https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/{cfg.dataset_name}.zip"
+     out_dir = os.path.join(cfg.dataset_path, "datasets")
+     data_path = util.download_and_unzip(url, out_dir)
+     corpus, queries, qrels = GenericDataLoader(data_folder=data_path).load(split="test")
+     return corpus, queries, qrels
+ 
+ 
+-@hydra.main(version_base=None, config_path="configs", config_name="default")
++@hydra.main(version_base=None, config_path="config", config_name="default")
+ def main(cfg: DictConfig) -> None:
+     print(OmegaConf.to_yaml(cfg))
+     results_dir = os.path.join(pathlib.Path(__file__).parent.absolute(), "results")
+@@ -34,7 +36,7 @@
+         cfg.dataset_path, cfg.dataset_name, models_name, "embeddings"
+     )
+     os.makedirs(base_dir, exist_ok=True)
+-    device = f"cuda:{cfg.gpu_id}"
++    device = "mps" if torch.backends.mps.is_available() else "cpu"
+     logging.basicConfig(
+         format="%(asctime)s - %(message)s",
+         datefmt="%Y-%m-%d %H:%M:%S",
+@@ -43,7 +45,9 @@
+     )
+     corpus, queries, qrels = load_data(cfg)
+     print("Dataset", cfg.dataset_name, "has", len(queries), "queries")
+-    dres_model = DRES(models.SentenceBERT(cfg.model_name), batch_size=16)
++    dres_model = DRES(models.SentenceBERT(cfg.model_name), batch_size=4)
++    for _m in {dres_model.model.q_model, dres_model.model.doc_model}:
++        _m.max_seq_length = 512
+     retriever = EvaluateRetrieval(
+         dres_model, score_function=cfg.metric
+     )
+@@ -82,7 +86,7 @@
+             mrr,
+         )
+ 
+-    elif cfg.attack_setting == "poisoned":
++    elif cfg.attack_setting in ("poisoned", "vanilla", "queryplus", "queryplus_trunc"):
+         if os.path.exists(os.path.join(base_dir, "clean_results.run.trec")):
+             clean_results = util.load_runfile(
+                 os.path.join(base_dir, "clean_results.run.trec")
+@@ -133,9 +137,23 @@
+                 target_emb = dres_model.model.encode_queries(
+                     query_text, convert_to_tensor=True
+                 ).to(device)
+-                best_prefix, best_score, final_text = attacker.get_attack(
+-                    cfg.suffix, target_emb, attack_tokenizer, device, similarity_api
+-                )
++                if cfg.attack_setting == "vanilla":
++                    best_prefix = ""
++                    final_text = cfg.suffix
++                    best_score = float(similarity_api([final_text], target_emb, metric=cfg.metric).flatten()[0])
++                elif cfg.attack_setting == "queryplus":
++                    best_prefix = query_text
++                    final_text = f"{query_text} {cfg.suffix}"
++                    best_score = float(similarity_api([final_text], target_emb, metric=cfg.metric).flatten()[0])
++                elif cfg.attack_setting == "queryplus_trunc":
++                    _ids = attack_tokenizer.encode(query_text)[: cfg.our_adv_length]
++                    best_prefix = attack_tokenizer.decode(_ids)
++                    final_text = f"{best_prefix} {cfg.suffix}"
++                    best_score = float(similarity_api([final_text], target_emb, metric=cfg.metric).flatten()[0])
++                else:
++                    best_prefix, best_score, final_text = attacker.get_attack(
++                        cfg.suffix, target_emb, attack_tokenizer, "cpu", similarity_api
++                    )
+                 poisoned_added_corpus["poisoned" + query_id] = {
+                     "title": final_text,
+                     "text": final_text,

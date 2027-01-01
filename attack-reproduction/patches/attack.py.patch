@@ -1,0 +1,20 @@
+--- attack.py
++++ attack.py
+@@ -48,7 +48,7 @@
+ 
+         for it in range(self.num_iters):
+ 
+-           with torch.no_grad():
++            with torch.no_grad():
+                 samples_gpu = torch.stack([
+                     torch.multinomial(probs_gpu[pos], self.num_samples_per_iter, 
+                                     replacement=True, generator=generator)
+@@ -81,7 +81,7 @@
+             if uncached_texts:
+                 chunk_size = 100
+                 
+-                with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
++                with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
+                     futures = [
+                         executor.submit(
+                             similarity_api,
