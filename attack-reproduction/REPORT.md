@@ -4,9 +4,9 @@
 
 **Báo cáo thực nghiệm — Đồ án nhóm**
 
-Môn: IT120 — AI for Networking · Trường Đại học Công nghệ Thông tin, ĐHQG-HCM
+Môn: NT120.R11.ANTT · Trường Đại học Công nghệ Thông tin, ĐHQG-HCM
 
-Nhóm R02 (Ngô Thị Mai Anh, Phạm Lê Chí Công, Lê Thanh Tiến)
+Nhóm 2 — NT120.R11.ANTT (Phạm Lê Chí Công - 25520217, Lê Thanh Tiến - 25521854, Ngô Thị Mai Anh - 23520053)
 
 Ngày: 22/12/2026 — bản sửa lần 6, bài toán trong môi trường thực tế
 

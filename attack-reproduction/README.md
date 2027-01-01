@@ -7,7 +7,7 @@ Tái lập phần **tấn công ở tầng truy hồi** của:
 > arXiv:2601.07072 · Zenodo DOI 10.5281/zenodo.17968523 (CC BY 4.0).
 
 Đây là bước nền cho đề tài của nhóm: **phòng thủ chống Indirect Prompt
-Injection ngay tại tầng truy hồi**. Nhóm R02 — IT120, UIT.
+Injection ngay tại tầng truy hồi**. Nhóm 2 — NT120.R11.ANTT, UIT.
 
 ## Repo này chứa gì (và không chứa gì)
 
